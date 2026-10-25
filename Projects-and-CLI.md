@@ -55,15 +55,25 @@ This example reflects Wisp 0.0.6. Use the version and runtime range created by `
 | `wisp version` | Show the installed runtime version |
 | `wisp doctor` | Check Node, credentials, configuration, SQLite, and common setup problems |
 | `wisp check` | Validate scripts and metadata offline |
+| `wisp check --verbose` | Show discovered files and module count |
+| `wisp check --json` | Return machine-readable check status |
 | `wisp test` | Run `.test.wisp` and supported JavaScript tests offline |
+| `wisp test --trace` | Write HTML and JSON execution traces for Wisp tests |
 | `wisp commands list` | List local command definitions |
 | `wisp commands diff` | Compare local and remote commands |
 | `wisp commands sync` | Register or update commands owned by this project |
+| `wisp commands sync --prune --yes` | Also remove owned commands no longer defined locally |
 | `wisp run` | Connect without changing remote commands |
+| `wisp run --debug` | Run with debug timing logs |
 | `wisp dev` | Run with script reload and execution traces |
 | `wisp build` | Validate and copy project files to `dist/` |
+| `wisp package list` | List installed local packages and their integrity hashes |
+| `wisp package add <path>` | Install a local Wisp package |
+| `wisp package remove <name>` | Remove a local Wisp package |
 
 `wisp commands sync --prune --yes` also removes commands previously managed by this project that no longer exist locally. It preserves unrelated remote commands. Review `commands diff` before syncing.
+
+`wisp build` copies scripts, imported modules, installed packages, and the manifest to `dist/` with SHA-256 metadata. It is a validated project bundle, not a standalone executable. `wisp dev` keeps the last valid script generation when a reload fails. Sync commands again after changing slash command metadata; restart after changing the manifest or Gateway intents.
 
 ## Offline tests and traces
 

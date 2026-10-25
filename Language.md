@@ -10,7 +10,7 @@ command "hello":
     description "Greet someone"
     option name:
         type: string
-        description "Who to greet"
+        description: "Who to greet"
         required: true
     execute:
         reply greeting(options.name)

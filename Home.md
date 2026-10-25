@@ -2,11 +2,16 @@
 
 Wisp is a scripting language and CLI for Discord bots. Start with a slash command, then add events, interactive components, and storage as your bot grows.
 
+## API reference
+
+The [API reference](https://github.com/Silverfox0338/Wisp/wiki/API-Reference) lists every Wisp built-in, value method, Discord shortcut and grouped helper, and all 213 named HTTP routes. Start with [Discord shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts) for common bot tasks.
+
 ## Start here
 
 1. [Getting started](https://github.com/Silverfox0338/Wisp/wiki/Getting-Started): install Wisp and run a bot in a test server.
 2. [Projects and CLI](https://github.com/Silverfox0338/Wisp/wiki/Projects-and-CLI): configure a project, validate scripts, test offline, and sync commands.
 3. [Language](https://github.com/Silverfox0338/Wisp/wiki/Language): learn Wisp syntax, values, functions, and modules.
+4. [Language syntax](https://github.com/Silverfox0338/Wisp/wiki/Language-Syntax): exact forms for declarations, statements, expressions, and events.
 
 ## Build more
 

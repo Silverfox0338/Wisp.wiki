@@ -1,9 +1,16 @@
 ## Wisp wiki
 
 - [Home](https://github.com/Silverfox0338/Wisp/wiki)
+- [API reference](https://github.com/Silverfox0338/Wisp/wiki/API-Reference)
+- [Core API](https://github.com/Silverfox0338/Wisp/wiki/Core-API)
+- [Value methods](https://github.com/Silverfox0338/Wisp/wiki/Value-Methods-and-Records)
+- [Discord shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts)
+- [Discord grouped helpers](https://github.com/Silverfox0338/Wisp/wiki/Discord-Grouped-Helpers)
+- [Discord HTTP routes](https://github.com/Silverfox0338/Wisp/wiki/Discord-HTTP-Routes)
 - [Getting started](https://github.com/Silverfox0338/Wisp/wiki/Getting-Started)
 - [Projects and CLI](https://github.com/Silverfox0338/Wisp/wiki/Projects-and-CLI)
 - [Language](https://github.com/Silverfox0338/Wisp/wiki/Language)
+- [Language syntax](https://github.com/Silverfox0338/Wisp/wiki/Language-Syntax)
 - [Discord API](https://github.com/Silverfox0338/Wisp/wiki/Discord-API)
 - [Interactive components](https://github.com/Silverfox0338/Wisp/wiki/Interactive-Components)
 - [Modules, storage, and tasks](https://github.com/Silverfox0338/Wisp/wiki/Modules-Storage-and-Tasks)
