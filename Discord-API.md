@@ -15,15 +15,15 @@ Other helpers include `discord.channel`, `discord.role`, `discord.thread`, `disc
 
 `discord.permissions.of("view_channel", "read_message_history")` builds a decimal permission string for Discord payloads. `discord.permissions.has`, `above`, and `canManageRole` inspect current snapshots; Discord may still reject an action if permissions change before the request.
 
-## REST routes
+## More API operations
 
-For a route without a short helper, call:
+The grouped helpers cover less common actions. For a structured message payload, use the built-in message group:
 
 ```wisp
-let message = discord.request("POST", "/channels/{interaction.channelId}/messages", {"content": "Hello"})
+let message = discord.messages.send(interaction.channelId, {"content": "Hello"})
 ```
 
-The path starts after `/api/v10`. Optional arguments supply a query map, audit log reason, and project-relative upload files. The [HTTP helper index](https://github.com/Silverfox0338/Wisp/blob/main/DISCORD_HTTP_API.md) lists named wrappers for the bundled route snapshot. Bot-token routes use the existing Discord client and its rate limiter. OAuth2 user routes, voice media transport, and webhook receivers need separate support.
+The [HTTP helper index](https://github.com/Silverfox0338/Wisp/blob/main/DISCORD_HTTP_API.md) lists the named wrappers for routes in the bundled Discord reference. Use `discord.request(method, path, body, query, reason, files)` only when a suitable helper is unavailable. Its path starts after `/api/v10`. Bot-token routes use the existing Discord client and its rate limiter. OAuth2 user routes, voice media transport, and webhook receivers need separate support.
 
 ## Events and errors
 
