@@ -7,6 +7,7 @@ Wisp sends bot requests through `discord.js`. Configure only the Gateway intents
 - [Discord shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts) lists every top-level `discord.*` function with its arguments.
 - [Grouped helpers](https://github.com/Silverfox0338/Wisp/wiki/Discord-Grouped-Helpers) covers channels, roles, members, bans, messages, reactions, threads, scheduled events, Auto Moderation, and permissions.
 - [Named HTTP routes](https://github.com/Silverfox0338/Wisp/wiki/Discord-HTTP-Routes) covers all 213 route names, signatures, HTTP paths, and authentication requirements.
+- [Intents and permissions](https://github.com/Silverfox0338/Wisp/wiki/Discord-Intents-and-Permissions) lists all accepted Gateway intent names, command permissions, and named permission flags.
 
 Use the short or grouped helper when one fits. The named route catalog covers endpoints beyond the task-oriented helpers. `discord.request` remains available as a lower-level fallback.
 

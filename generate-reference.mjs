@@ -8,6 +8,8 @@ if(!process.argv[2])throw new Error('Usage: node generate-reference.mjs <Wisp so
 const wiki=dirname(fileURLToPath(import.meta.url));
 const {apiMetadata}=await import(pathToFileURL(join(source,'dist/runtime/api-metadata.js')).href);
 const {parse}=await import(pathToFileURL(join(source,'dist/compiler/parser.js')).href);
+const {permissionNames,commandPermissions}=await import(pathToFileURL(join(source,'dist/discord/permissions.js')).href);
+const {discordIntents}=await import(pathToFileURL(join(source,'dist/project/manifest.js')).href);
 const routes=JSON.parse(readFileSync(join(source,'src/discord/reference-routes.json'),'utf8'));
 const revision=execFileSync('git',['rev-parse','--short','HEAD'],{cwd:source,encoding:'utf8'}).trim();
 const sourceLink=`https://github.com/Silverfox0338/Wisp/tree/${revision}`;
@@ -164,10 +166,44 @@ for(const [title,file,description] of [
   ['Value methods and records','Value-Methods-and-Records','String, list, and map methods, plus member, event, message, and page fields'],
   ['Discord shortcuts','Discord-Shortcuts','Common bot actions, including messages, roles, polls, and moderation'],
   ['Discord grouped helpers','Discord-Grouped-Helpers','Channels, roles, members, bans, messages, reactions, threads, events, Auto Moderation, and permissions'],
+  ['Discord intents and permissions','Discord-Intents-and-Permissions','All 21 intent names, five command permissions, and 53 named permission flags'],
   ['Discord HTTP routes','Discord-HTTP-Routes','All 213 named endpoints with signatures, paths, auth, and descriptions']
 ])apiIndex+=`- [${title}](${wikiLink(file)}): ${description}.\n`;
 apiIndex+='\nThe [language guide]('+wikiLink('Language')+') covers syntax and statements such as `reply`, `after`, and `every`. The [projects and CLI guide]('+wikiLink('Projects-and-CLI')+') covers commands and configuration.\n';
 write('API-Reference.md',apiIndex);
+const intentDescriptions={
+  guilds:'Guild creation, updates, deletion, and channel changes.',
+  guild_members:'Member join, leave, and updates; member roster access.',
+  guild_moderation:'Guild moderation actions and audit log events.',
+  guild_expressions:'Emoji, sticker, and soundboard changes.',
+  guild_integrations:'Guild integration changes.',
+  guild_webhooks:'Webhook changes.',
+  guild_invites:'Invite creation and deletion.',
+  guild_voice_states:'Voice state changes.',
+  guild_presences:'Presence changes.',
+  guild_messages:'Guild message events.',
+  guild_message_reactions:'Reactions on guild messages.',
+  guild_message_typing:'Typing events in guild channels.',
+  direct_messages:'Direct message events.',
+  direct_message_reactions:'Reactions on direct messages.',
+  direct_message_typing:'Typing events in direct messages.',
+  message_content:'Access to message content where Discord permits it.',
+  guild_scheduled_events:'Guild scheduled event changes.',
+  auto_moderation_configuration:'Auto Moderation rule changes.',
+  auto_moderation_execution:'Auto Moderation execution events.',
+  guild_message_polls:'Poll votes in guild messages.',
+  direct_message_polls:'Poll votes in direct messages.'
+};
+if(discordIntents.some(name=>!intentDescriptions[name]))throw new Error('Missing intent description');
+let access='# Discord intents and permissions\n\n'+intro+'\n';
+access+='\n## Gateway intents\n\nSet `discord.intents` in `wisp.json` to the names your bot needs. Wisp accepts these 21 names. The `guild_members`, `guild_presences`, and `message_content` intents are privileged and may need enabling or approval in the Discord Developer Portal.\n\n';
+access+=table(['Intent','Events or data'],discordIntents.map(name=>[code(name),intentDescriptions[name]]));
+access+='\n\n`guilds` is always included by the Discord client. Member handlers need `guild_members`; message handlers need `guild_messages`, and reading message text may require `message_content`. `on gateway "DISPATCH_NAME"` still needs the relevant intent for that dispatch.\n';
+access+='\n## Command permissions\n\nA command may declare `permission: name` using one of these five names: '+Object.keys(commandPermissions).map(code).join(', ')+'. Alternatively, `default_member_permissions` accepts a decimal bitfield string.\n';
+access+='\n## Named permission flags\n\n`discord.permissions.of(...names)` combines any of these 53 snake_case names into a decimal bitfield string. `discord.permissions.has(member, ...names)` checks a current member permission snapshot. Discord makes the final permission decision when the bot acts.\n\n';
+access+=table(['Permission name','Permission name','Permission name'],Array.from({length:Math.ceil(permissionNames.length/3)},(_,index)=>[0,1,2].map(offset=>permissionNames[index*3+offset]?code(permissionNames[index*3+offset]):'')));
+access+='\n\n## Gateway send\n\n`discord.gateway(opcode, data, shardId = 0)` sends a bot Gateway event on a connected shard. Wisp allows opcode 3 (presence update), 4 (voice state update), 8 (member request), 31 (soundboard request), and 43 (channel info request). `discord.js` manages identify, resume, and heartbeats.\n';
+write('Discord-Intents-and-Permissions.md',access);
 const coveredTypes=new Set([
   'discord',
   ...coreGroups.map(([type])=>type),

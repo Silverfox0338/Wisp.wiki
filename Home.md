@@ -16,6 +16,7 @@ The [API reference](https://github.com/Silverfox0338/Wisp/wiki/API-Reference) li
 ## Build more
 
 - [Discord API](https://github.com/Silverfox0338/Wisp/wiki/Discord-API): use REST helpers, Gateway events, and permissions.
+- [Discord intents and permissions](https://github.com/Silverfox0338/Wisp/wiki/Discord-Intents-and-Permissions): accepted intent names and permission flags.
 - [Interactive components](https://github.com/Silverfox0338/Wisp/wiki/Interactive-Components): handle buttons, selects, and modals.
 - [Modules, storage, and tasks](https://github.com/Silverfox0338/Wisp/wiki/Modules-Storage-and-Tasks): share code, save data, and schedule work.
 - [HTTP helper index](https://github.com/Silverfox0338/Wisp/blob/main/DISCORD_HTTP_API.md): look up named Discord REST routes.

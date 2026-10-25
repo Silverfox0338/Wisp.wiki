@@ -7,6 +7,7 @@
 - [Discord shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts)
 - [Discord grouped helpers](https://github.com/Silverfox0338/Wisp/wiki/Discord-Grouped-Helpers)
 - [Discord HTTP routes](https://github.com/Silverfox0338/Wisp/wiki/Discord-HTTP-Routes)
+- [Intents and permissions](https://github.com/Silverfox0338/Wisp/wiki/Discord-Intents-and-Permissions)
 - [Getting started](https://github.com/Silverfox0338/Wisp/wiki/Getting-Started)
 - [Projects and CLI](https://github.com/Silverfox0338/Wisp/wiki/Projects-and-CLI)
 - [Language](https://github.com/Silverfox0338/Wisp/wiki/Language)

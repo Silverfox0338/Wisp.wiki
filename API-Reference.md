@@ -10,6 +10,7 @@ Use these pages when you need an exact call name or argument order:
 - [Value methods and records](https://github.com/Silverfox0338/Wisp/wiki/Value-Methods-and-Records): String, list, and map methods, plus member, event, message, and page fields.
 - [Discord shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts): Common bot actions, including messages, roles, polls, and moderation.
 - [Discord grouped helpers](https://github.com/Silverfox0338/Wisp/wiki/Discord-Grouped-Helpers): Channels, roles, members, bans, messages, reactions, threads, events, Auto Moderation, and permissions.
+- [Discord intents and permissions](https://github.com/Silverfox0338/Wisp/wiki/Discord-Intents-and-Permissions): All 21 intent names, five command permissions, and 53 named permission flags.
 - [Discord HTTP routes](https://github.com/Silverfox0338/Wisp/wiki/Discord-HTTP-Routes): All 213 named endpoints with signatures, paths, auth, and descriptions.
 
 The [language guide](https://github.com/Silverfox0338/Wisp/wiki/Language) covers syntax and statements such as `reply`, `after`, and `every`. The [projects and CLI guide](https://github.com/Silverfox0338/Wisp/wiki/Projects-and-CLI) covers commands and configuration.
