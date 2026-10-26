@@ -46,7 +46,24 @@ every "heartbeat" 60 seconds:
     log.info("Still running")
 ```
 
-Delays can be computed expressions in Wisp 0.0.6. Tasks run in memory, do not survive a restart, and do not replay missed executions. A successful `wisp dev` reload replaces tasks from the previous script generation.
+Delays can be computed expressions.
+
+### Timers survive restarts
+
+Each pending task is saved to storage and re-armed when the bot starts again. Runs that fall due while the bot is offline are skipped: a missed `after` is dropped, and a missed `every` picks up at its next interval. Scheduling the same name again replaces the saved task. If a saved task's code has been deleted, it's removed with a warning in the log. A `wisp dev` reload keeps saved tasks and re-arms them against the new scripts.
+
+A restarted bot finds a task's code by its name, so two different `after` or `every` blocks can't share a name; `wisp check` reports it.
+
+### Per-user timers and task data
+
+Task names can include `{values}`, so each user can have their own timer. A task body runs on its own and doesn't see the variables of the command that scheduled it, so pass what it needs with `with {...}` and read it back as `task.data`. `task.name` is the filled-in name.
+
+```wisp
+after "remind-{interaction.user.id}" options.minutes * 60 seconds with {"channel": interaction.channelId, "user": interaction.user.id}:
+    discord.send(task.data.channel, "<@{task.data.user}> here's your reminder!")
+```
+
+At most 32 tasks can be pending at once. Set `"scheduler": {"max_tasks": 200}` in `wisp.json` to allow up to 1,000. Saved tasks move with `wisp storage migrate`.
 
 ## Local packages
 

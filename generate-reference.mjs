@@ -38,20 +38,34 @@ const coreGroups=[
   ['json','JSON','json.'],
   ['log','Logging','log.'],
   ['scheduler','Scheduler','scheduler.'],
+  ['task','Running task','task.'],
+  ['http','HTTP','http.'],
+  ['httpApi','Named APIs','apis.<name>.'],
+  ['httpResponse','HTTP responses','response.'],
+  ['sqlDatabase','SQL databases','db.<name>.'],
+  ['sqlResult','SQL results','result.'],
+  ['redisDatabase','Redis databases','db.<name>.'],
   ['ui','UI builders','ui.'],
   ['mock','Test mocks','mock.'],
   ['assert','Test assertions','assert.']
 ];
 const coreNotes={
   global:'Available in scripts without a namespace.',
-  interaction:'Available while handling a slash command or component interaction. Some fields apply only to component or modal interactions.',
+  interaction:'Available while handling a slash command, context menu command, or component interaction. `subcommand` and `group` name the subcommand that ran, `target` is the right-clicked user or message in a context menu command, and `focused` names the option being typed in a `suggest:` block. Some fields apply only to component or modal interactions.',
   guild:'Available in a guild context. Roster and ranking calls require the necessary member intent and a complete current roster.',
   storage:'Keys are scoped to the current handler unless the method starts with `shared`. Values must be JSON-compatible. `increment` and `sharedIncrement` are atomic.',
   math:'Random functions use Node’s cryptographic random source.',
   time:'Numbers are Unix seconds. ISO text and formatted output use UTC.',
   json:'JSON input and output are limited to 64 KiB.',
   log:'`debug` output depends on the configured log level.',
-  scheduler:'`after` and `every` create tasks; `scheduler.cancel` stops one by name. Tasks are in memory and do not survive restart.',
+  scheduler:'`after` and `every` create tasks; `scheduler.cancel` stops one by name and removes its saved copy. Pending tasks are saved to storage and survive a restart. Runs missed while the bot was offline are skipped.',
+  task:'Available inside an `after` or `every` body. The body does not see the variables of the code that scheduled it, so pass what it needs with `with {...}`.',
+  http:'Requests go only to hosts listed in `http.allow` in `wisp.json`. Private and local addresses are blocked, redirects are limited to 3, and response bodies to 1 MiB. Request options are `headers`, `query`, `json`, `body`, and `timeout_ms`.',
+  httpApi:'Each API named under `http.apis` in `wisp.json` sets a `base_url` and can add `headers` and `query` values that reference environment variables, so scripts never see the key. `timeout_ms` and `cache_seconds` are optional. Paths are relative to the base URL.',
+  httpResponse:'Returned by every `http` and `apis` call. Check `ok` before reading `json`.',
+  sqlDatabase:'Each PostgreSQL or MySQL connection named under `databases` in `wisp.json` is available as `db.<name>`. Use `?` placeholders for values instead of building SQL text.',
+  sqlResult:'Returned by `db.<name>.sql`.',
+  redisDatabase:'Each Redis connection named under `databases` in `wisp.json` is available as `db.<name>`. Values must be JSON-compatible.',
   ui:'Use these builders inside interaction handlers. `ui.rows` registers persistent component IDs.',
   mock:'Available only in `.test.wisp` files.',
   assert:'Available only in `.test.wisp` files.'
@@ -61,6 +75,9 @@ const coreExamples={
   math:'```wisp\nlet die = math.randomInt(1, 7)\n```',
   time:'```wisp\nlet stamp = time.discord(time.now(), "R")\n```',
   ui:'```wisp\nlet button = ui.button("confirm", "Confirm", {"owner": "user"})\n```',
+  scheduler:'```wisp\nafter "remind-{interaction.user.id}" 600 seconds with {"channel": interaction.channelId}:\n    discord.send(task.data.channel, "Reminder!")\n```',
+  http:'```wisp\nlet response = http.get("https://api.example.com/status")\nif response.ok:\n    reply "Status: {response.json.state}"\n```',
+  sqlDatabase:'```wisp\nlet result = db.main.sql("SELECT points FROM scores WHERE user_id = ?", [user.id])\n```',
   mock:'```wisp\nmock.respond("POST", "/channels/42/messages", {"id": "99"})\nlet sent = discord.send("42", "Hello")\nassert.equal(sent.id, "99")\n```'
 };
 let core='# Core API\n\n'+intro+'\n';

@@ -1,6 +1,6 @@
 # Project configuration
 
-Wisp reads `wisp.json` from the project root. `wisp init <name>` writes a working manifest for the installed runtime. Edit that file to change directories, command scope, intents, storage, and logging. Run `wisp check` after changes.
+Wisp reads `wisp.json` from the project root. `wisp init <name>` writes a working manifest for the installed runtime. Edit that file to change directories, command scope, intents, storage, databases, HTTP access, timers, and logging. Run `wisp check` after changes.
 
 ## Manifest fields
 
@@ -18,12 +18,18 @@ Wisp reads `wisp.json` from the project root. `wisp init <name>` writes a workin
 | `discord.commands.scope` | Yes | `"guild"` or `"global"` |
 | `discord.commands.guild_id` | For guild scope | Test server ID, usually `${DISCORD_GUILD_ID}` |
 | `events.directory` | Yes | Directory containing event and component handlers |
-| `storage.engine` | Yes | `"sqlite"` |
-| `storage.path` | Yes | SQLite database path under `data/` |
+| `storage.engine` | For SQLite | `"sqlite"` |
+| `storage.path` | For SQLite | SQLite database path under `data/` |
+| `storage.connection` | Instead of SQLite | Name of a `databases` entry that holds all Wisp data |
+| `databases.<name>.engine` | No | `"postgres"`, `"mysql"`, or `"redis"`; scripts use it as `db.<name>` |
+| `databases.<name>.url` | With `databases` | Connection URL, usually an `${ENV}` reference |
+| `http.allow` | No | Hosts that `http` calls may reach |
+| `http.apis` | No | Named APIs with `base_url` and optional `headers`, `query`, `timeout_ms`, and `cache_seconds` |
+| `scheduler.max_tasks` | No | How many `after`/`every` tasks can be pending at once, from 1 to 1,000; defaults to 32 |
 | `logging.level` | No | `"debug"`, `"info"`, `"warn"`, or `"error"`; defaults to `"info"` |
 | `packages` | No | Locally installed package versions and SHA-256 integrity hashes; managed by `wisp package` commands |
 
-Unknown manifest fields fail validation. Paths cannot escape the project root, including through symlinks. The storage database must be under `data/`.
+Unknown manifest fields fail validation. Paths cannot escape the project root, including through symlinks. A SQLite database must be under `data/`.
 
 ## Environment values
 

@@ -1,6 +1,6 @@
 # Discord shortcuts
 
-Reference checked against [Wisp source 4e299de](https://github.com/Silverfox0338/Wisp/tree/4e299de). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 Start here for common Discord work. These helpers use the bot’s shared REST client and rate limiter. Settings maps use Discord API field names. Optional `reason` values become audit log reasons where the endpoint supports them.
 
@@ -15,8 +15,8 @@ let poll = discord.poll(interaction.channelId, "Lunch?", ["Pizza", "Tacos"])
 | `discord.channel(guildId: string, name: string, settings: map = {}, reason: string \| null = null): map` | Create a guild channel; optional settings and audit reason follow the name. Example: discord.channel(guild.id, "tickets") |
 | `discord.role(guildId: string, name: string, settings: map = {}, reason: string \| null = null): map` | Create a guild role; optional settings and audit reason follow the name. |
 | `discord.thread(channelId: string, name: string, settings: map = {}, reason: string \| null = null): map` | Start a thread in a channel. |
-| `discord.send(channelId: string, text: string, settings: map = {}, files: list \| null = null): map` | Send text to a channel; optional Discord settings and project-relative files follow. Example: discord.send("123", "Hello") |
-| `discord.editMessage(channelId: string, messageId: string, text: string, settings: map = {}, files: list \| null = null): map` | Edit a bot message with text and optional Discord settings. |
+| `discord.send(channelId: string, content: string \| map, settings: map = {}, files: list \| null = null): map` | Send text or a Components V2 payload to a channel; optional settings and project-relative files follow. Example: discord.send("123", "Hello") |
+| `discord.editMessage(channelId: string, messageId: string, content: string \| map, settings: map = {}, files: list \| null = null): map` | Edit a bot message with text or a Components V2 payload and optional settings. |
 | `discord.deleteMessage(channelId: string, messageId: string, reason: string \| null = null): null` | Delete a message from a channel. |
 | `discord.dm(userId: string, text: string, settings: map = {}): map` | Open or reuse a DM and send text to a user. |
 | `discord.invite(channelId: string, settings: map = {}, reason: string \| null = null): map` | Create a channel invite; optional Discord settings and audit reason follow. |

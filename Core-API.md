@@ -1,6 +1,6 @@
 # Core API
 
-Reference checked against [Wisp source 4e299de](https://github.com/Silverfox0338/Wisp/tree/4e299de). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 ## Global functions
 
@@ -13,18 +13,22 @@ Available in scripts without a namespace.
 
 ## Interaction
 
-Available while handling a slash command or component interaction. Some fields apply only to component or modal interactions.
+Available while handling a slash command, context menu command, or component interaction. `subcommand` and `group` name the subcommand that ran, `target` is the right-clicked user or message in a context menu command, and `focused` names the option being typed in a `suggest:` block. Some fields apply only to component or modal interactions.
 
 | Call or field | Description |
 | --- | --- |
 | `interaction.user` | The user or guild member who invoked the interaction. |
 | `interaction.guildId` | Guild snowflake or null. |
 | `interaction.channelId` | Channel snowflake. |
-| `interaction.commandName` | Slash command name. |
+| `interaction.commandName` | Slash or context menu command name. |
+| `interaction.subcommand` | Subcommand name that ran, or null. |
+| `interaction.group` | Subcommand group name that ran, or null. |
+| `interaction.target` | Right-clicked user or message in a context menu command, or null. |
+| `interaction.focused` | Option name being typed in a suggest: block. |
 | `interaction.createdAt` | UTC interaction creation timestamp. |
 | `interaction.options` | Typed slash command options. |
 | `interaction.defer(ephemeral: boolean = true): null` | Acknowledge a slash interaction before a long operation. |
-| `interaction.followUp(content: string, ephemeral: boolean = false): null` | Send a follow-up message. |
+| `interaction.followUp(content: string \| map, ephemeral: boolean = false): null` | Send a follow-up message. |
 | `interaction.values` | Selected values from a component interaction. |
 | `interaction.fields` | Submitted modal text fields. |
 | `interaction.state` | Persistent component state map. |
@@ -130,11 +134,103 @@ JSON input and output are limited to 64 KiB.
 
 ## Scheduler
 
-`after` and `every` create tasks; `scheduler.cancel` stops one by name. Tasks are in memory and do not survive restart.
+`after` and `every` create tasks; `scheduler.cancel` stops one by name and removes its saved copy. Pending tasks are saved to storage and survive a restart. Runs missed while the bot was offline are skipped.
 
 | Call or field | Description |
 | --- | --- |
 | `scheduler.cancel(name: string): boolean` | Cancel a named delayed or recurring task. |
+
+```wisp
+after "remind-{interaction.user.id}" 600 seconds with {"channel": interaction.channelId}:
+    discord.send(task.data.channel, "Reminder!")
+```
+
+## Running task
+
+Available inside an `after` or `every` body. The body does not see the variables of the code that scheduled it, so pass what it needs with `with {...}`.
+
+| Call or field | Description |
+| --- | --- |
+| `task.name` | Name of the running after/every task, with any {values} filled in. |
+| `task.data` | The map passed with with {...} when the task was scheduled, or null. |
+
+## HTTP
+
+Requests go only to hosts listed in `http.allow` in `wisp.json`. Private and local addresses are blocked, redirects are limited to 3, and response bodies to 1 MiB. Request options are `headers`, `query`, `json`, `body`, and `timeout_ms`.
+
+| Call or field | Description |
+| --- | --- |
+| `http.get(url: string, options: map = {}): httpResponse` | Send a GET request. |
+| `http.post(url: string, options: map = {}): httpResponse` | Send a POST request; use json or body in options. |
+| `http.put(url: string, options: map = {}): httpResponse` | Send a PUT request. |
+| `http.patch(url: string, options: map = {}): httpResponse` | Send a PATCH request. |
+| `http.delete(url: string, options: map = {}): httpResponse` | Send a DELETE request. |
+| `http.request(method: string, url: string, options: map = {}): httpResponse` | Send a request with any supported method. |
+
+```wisp
+let response = http.get("https://api.example.com/status")
+if response.ok:
+    reply "Status: {response.json.state}"
+```
+
+## Named APIs
+
+Each API named under `http.apis` in `wisp.json` sets a `base_url` and can add `headers` and `query` values that reference environment variables, so scripts never see the key. `timeout_ms` and `cache_seconds` are optional. Paths are relative to the base URL.
+
+| Call or field | Description |
+| --- | --- |
+| `apis.<name>.get(path: string, options: map = {}): httpResponse` | Send a GET request. |
+| `apis.<name>.post(path: string, options: map = {}): httpResponse` | Send a POST request; use json or body in options. |
+| `apis.<name>.put(path: string, options: map = {}): httpResponse` | Send a PUT request. |
+| `apis.<name>.patch(path: string, options: map = {}): httpResponse` | Send a PATCH request. |
+| `apis.<name>.delete(path: string, options: map = {}): httpResponse` | Send a DELETE request. |
+| `apis.<name>.request(method: string, path: string, options: map = {}): httpResponse` | Send a request with any supported method. |
+
+## HTTP responses
+
+Returned by every `http` and `apis` call. Check `ok` before reading `json`.
+
+| Call or field | Description |
+| --- | --- |
+| `response.status` | HTTP status code. |
+| `response.ok` | True for 2xx responses. |
+| `response.headers` | Response headers with lowercase names. |
+| `response.text` | Response body text, cut to 64 KiB. |
+| `response.truncated` | True when text was cut to 64 KiB. |
+| `response.json` | Parsed body for JSON responses, otherwise null. |
+
+## SQL databases
+
+Each PostgreSQL or MySQL connection named under `databases` in `wisp.json` is available as `db.<name>`. Use `?` placeholders for values instead of building SQL text.
+
+| Call or field | Description |
+| --- | --- |
+| `db.<name>.sql(statement: string, params: list = []): {rows: list, affected: number}` | Run one parameterized SQL statement. Use ? placeholders on PostgreSQL and MySQL. |
+
+```wisp
+let result = db.main.sql("SELECT points FROM scores WHERE user_id = ?", [user.id])
+```
+
+## SQL results
+
+Returned by `db.<name>.sql`.
+
+| Call or field | Description |
+| --- | --- |
+| `result.rows` | Rows returned by the SQL statement. |
+| `result.affected` | Number of rows returned or changed. |
+
+## Redis databases
+
+Each Redis connection named under `databases` in `wisp.json` is available as `db.<name>`. Values must be JSON-compatible.
+
+| Call or field | Description |
+| --- | --- |
+| `db.<name>.get(key: string): Value` | Read a JSON-compatible Redis value. |
+| `db.<name>.set(key: string, value: Value, ttlSeconds: number \| null = null): null` | Set a Redis value, optionally with an expiration in seconds. |
+| `db.<name>.has(key: string): boolean` | Check whether a Redis key exists. |
+| `db.<name>.delete(key: string): null` | Delete a Redis key. |
+| `db.<name>.increment(key: string, amount: number = 1): number` | Atomically increment a numeric Redis value. |
 
 ## UI builders
 
@@ -146,6 +242,15 @@ Use these builders inside interaction handlers. `ui.rows` registers persistent c
 | `ui.select(name: string, choices: list, settings: map = {}): Component` | Build a persistent string select. Each choice needs value and label. |
 | `ui.modal(name: string, title: string, inputs: list, settings: map = {}): Component` | Build a modal with 1 to 5 text inputs. |
 | `ui.embed(title: string, description: string, settings: map = {}): map` | Build a Discord embed map. |
+| `ui.embed2(title: string, description: string, settings: map = {}): map` | Build a Components V2 card payload for reply v2 or discord.messages.send. Settings: color, thumbnail, image, fields, footer, rows, spoiler. |
+| `ui.text(content: string): map` | Build a V2 markdown text component. |
+| `ui.thumbnail(url: string, description: string = null): map` | Build a V2 thumbnail accessory. |
+| `ui.section(lines: string \| list, accessory: map): map` | Build a V2 section with one to three text blocks and a thumbnail or button accessory. |
+| `ui.gallery(items: list): map` | Build a V2 media gallery. |
+| `ui.file(path: string, spoiler: boolean = false): map` | Display an uploaded file in V2 using attachment://filename. |
+| `ui.separator(spacing: string = "small", divider: boolean = true): map` | Build a V2 separator. |
+| `ui.container(items: list, settings: map = {}): map` | Build a V2 container with optional color and spoiler. |
+| `ui.v2(components: list): map` | Build a complete Components V2 message payload. |
 | `ui.rows(components: list): list` | Register components with persistent IDs and build Discord action rows for reply components or discord.send. |
 | `ui.showModal(modal: Component): null` | Show a modal built with ui.modal during an interaction. |
 
@@ -159,9 +264,21 @@ Available only in `.test.wisp` files.
 
 | Call or field | Description |
 | --- | --- |
+| `mock.advance(seconds: number): null` | Move the fake clock forward, for example to end a cooldown. |
+| `mock.as(userId: string): null` | Run later commands as a different fake user ID. |
+| `mock.tasks(): list` | List pending after/every tasks with name, seconds, repeat, and data. |
+| `mock.runTask(name: string): null` | Run a pending task now; one-shot tasks are removed. |
+| `mock.suggest(command: string, option: string, typed: string = "", options: map = {}): list` | Run an option suggest: block and return its choices. |
+| `mock.runUser(name: string, target: map = {}): list` | Run a user context menu command against a fake target. |
+| `mock.runMessage(name: string, target: map = {}): list` | Run a message context menu command against a fake target. |
+| `mock.dbRespond(connection: string, operation: string, result: Value): null` | Queue a fake result for a named database operation. |
+| `mock.dbCalls(): list` | Return recorded named database calls. |
+| `mock.httpRespond(method: string, url: string, response: {status?: number, json?: Value, text?: string, headers?: map}): null` | Queue a fake HTTP response for METHOD and URL (without query); a trailing * matches any suffix. |
+| `mock.httpFail(method: string, url: string, message: string = "Mock network failure"): null` | Queue a fake HTTP network failure. |
+| `mock.httpCalls(): list` | Return recorded HTTP requests with secret headers redacted. |
 | `mock.respond(method: string, path: string, result: Value): null` | Queue a fake Discord REST response. |
 | `mock.fail(method: string, path: string, status: number, code: number): null` | Queue a fake Discord REST error. |
-| `mock.run(commandName: string, options: map = {}): list` | Execute a project command offline and return its replies. |
+| `mock.run(commandName: string, options: map = {}): list` | Execute a project command offline and return its replies. Name subcommands by path, such as "config set". |
 | `mock.runEvent(eventName: string, data: map = {}): null` | Execute matching project event handlers with a fake event object. |
 | `mock.calls(): list` | Return recorded fake Discord REST calls. |
 | `mock.clear(): null` | Clear queued fake responses and recorded REST calls. |

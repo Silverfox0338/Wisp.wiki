@@ -1,6 +1,6 @@
 # Getting started
 
-Wisp 0.0.6 needs Node.js 24.17 or newer. Run `wisp version` to check the runtime installed on your machine.
+Wisp 0.0.8 needs Node.js 24.17 or newer. Run `wisp version` to check the runtime installed on your machine.
 
 ## Install and create a bot
 

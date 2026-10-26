@@ -1,6 +1,6 @@
 # Discord grouped helpers
 
-Reference checked against [Wisp source 4e299de](https://github.com/Silverfox0338/Wisp/tree/4e299de). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 These groups provide typed, task-oriented wrappers for common bot REST operations. They take string IDs, then an options map, optional query, or audit reason as shown. Discord still enforces the bot’s permissions. The permission-check helpers are advisory snapshots.
 

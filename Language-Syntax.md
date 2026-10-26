@@ -1,6 +1,6 @@
 # Language syntax
 
-This page lists the forms accepted by Wisp 0.0.6. The [language guide](https://github.com/Silverfox0338/Wisp/wiki/Language) has a shorter introduction, and the [API reference](https://github.com/Silverfox0338/Wisp/wiki/API-Reference) lists callable functions and value methods.
+This page lists the forms accepted by Wisp 0.0.8. The [language guide](https://github.com/Silverfox0338/Wisp/wiki/Language) has a shorter introduction, and the [API reference](https://github.com/Silverfox0338/Wisp/wiki/API-Reference) lists callable functions and value methods.
 
 ## Files and blocks
 
@@ -30,6 +30,85 @@ command "greet":
 ```
 
 Required options must come before optional ones. A command may set `timeout` in milliseconds. `permission` accepts a named command permission; `default_member_permissions` accepts a decimal permission bitfield. Use one of those permission forms per command.
+
+## Subcommands and groups
+
+Split a command into subcommands such as `/config set` and `/config roles add`. A command with subcommands keeps its description but has no `execute` or options of its own; each subcommand has its own description, options, and `execute`. A `group` holds related subcommands. Groups can't be nested.
+
+```wisp
+command "config":
+    description "Server settings"
+
+    subcommand "set":
+        description "Change a setting"
+        option key:
+            type: string
+            required: true
+        execute:
+            reply "Set {options.key}"
+
+    group "roles":
+        description "Auto-role settings"
+        subcommand "add":
+            description "Add an auto-role"
+            option role:
+                type: role
+                required: true
+            execute:
+                reply "Added {options.role.mention}"
+```
+
+`interaction.subcommand` and `interaction.group` name the subcommand that ran. `permission`, `timeout`, `defer`, and `cooldown` set on the command apply to all of its subcommands. Discord allows up to 25 subcommands and groups per command, and 25 subcommands per group.
+
+## Suggestions (autocomplete)
+
+A `suggest:` block on a `string`, `integer`, or `number` option shows live suggestions while the user types. Inside the block, `typed` is the text typed so far and `options` holds the other values entered. Return a list of values, or of `{"name": ..., "value": ...}` maps when the label should differ from the value. Wisp keeps the first 25 suggestions. If the block fails or takes longer than 2.5 seconds, the user sees an empty list and the error is logged. An option can't have both `choices` and `suggest:`.
+
+```wisp
+command "weather":
+    description "Show the weather"
+    option city:
+        type: string
+        required: true
+        suggest:
+            let found = []
+            for city in ["Berlin", "Lisbon", "Oslo"]:
+                if city.lower().contains(typed.lower()):
+                    found.append(city)
+            return found
+    execute:
+        reply "Weather for {options.city}"
+```
+
+## Context menu commands
+
+`user command "Name":` and `message command "Name":` add entries to Discord's right-click **Apps** menu. Their names can contain spaces and capitals. They take no description or options. `target` is the user (a guild member when available) or the message that was right-clicked.
+
+```wisp
+user command "Report user":
+    execute:
+        reply "Reported {target.mention}" ephemeral: true
+
+message command "Quote":
+    execute:
+        reply "> {target.content}"
+```
+
+A context menu command can share its name with a slash command.
+
+## Cooldowns
+
+`cooldown: 24 hours per user` limits how often a command can be used. The units are `seconds`, `minutes`, `hours`, and `days`, and the scope is `per user` (the default), `per guild`, or `per channel`. A cooldown can be from 1 second to 7 days. It works on slash commands, subcommands, and context menus. A subcommand's own cooldown replaces the command's cooldown for that subcommand.
+
+```wisp
+command "daily":
+    description "Claim your daily coins"
+    cooldown: 24 hours per user
+    execute:
+        reply "Claimed!"
+```
+
+If someone uses the command too soon, Wisp replies privately with "Slow down! You can use /daily again…" and a live Discord timestamp, and the command doesn't run. Cooldowns are kept in storage, so they still apply after a restart.
 
 ## Declarations and statements
 
@@ -105,4 +184,11 @@ after "reminder" 10 seconds:
     log.info("Ten seconds passed")
 ```
 
-`after` runs once; `every` repeats. Delays may be computed expressions in 0.0.6. Tasks are in memory and do not survive restart. Use `scheduler.cancel(name)` to stop a named task.
+`after` runs once; `every` repeats. Delays can be computed expressions. Use `scheduler.cancel(name)` to stop a named task. Task names can include `{values}`, and `with {...}` passes data to the body as `task.data`:
+
+```wisp
+after "remind-{interaction.user.id}" 600 seconds with {"channel": interaction.channelId}:
+    discord.send(task.data.channel, "Reminder!")
+```
+
+Pending tasks are saved and survive a restart; see [Modules, storage, and tasks](https://github.com/Silverfox0338/Wisp/wiki/Modules-Storage-and-Tasks).

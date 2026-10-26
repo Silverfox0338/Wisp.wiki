@@ -26,9 +26,9 @@ Put each command in its own file under `commands/`. Event and component handlers
 {
   "manifest_version": 1,
   "name": "my-bot",
-  "version": "0.0.6",
+  "version": "0.0.8",
   "entry": "main.wisp",
-  "runtime": ">=0.0.6 <0.0.7",
+  "runtime": ">=0.0.8 <0.0.9",
   "discord": {
     "application_id": "${DISCORD_APPLICATION_ID}",
     "token": "${DISCORD_TOKEN}",
@@ -45,7 +45,7 @@ Put each command in its own file under `commands/`. Event and component handlers
 }
 ```
 
-This example reflects Wisp 0.0.6. Use the version and runtime range created by `wisp init` if you are working with another release. Credentials use `${UPPER_CASE_NAME}` references from the process environment or a local `.env` file.
+This example reflects Wisp 0.0.8. Use the version and runtime range created by `wisp init` if you are working with another release. Credentials use `${UPPER_CASE_NAME}` references from the process environment or a local `.env` file.
 
 ## Common commands
 
@@ -86,6 +86,25 @@ assert.equal(sent.id, "99")
 assert.called("POST", "/channels/42/messages")
 ```
 
-Use `mock.fail(method, path, status, code)` to simulate an API failure, `mock.run(commandName, options)` to invoke a command, and `mock.runEvent(eventName, data)` to invoke matching event handlers. `wisp test --trace` and `wisp dev` write HTML and JSON execution traces under `.wisp/traces/`. Traces may contain script results, so keep them private.
+Use `mock.fail(method, path, status, code)` to simulate an API failure, `mock.run(commandName, options)` to invoke a command, and `mock.runEvent(eventName, data)` to invoke matching event handlers. Name a subcommand by its path, such as `mock.run("config roles add", {...})`.
+
+Other helpers cover the newer command features:
+
+| Helper | Use |
+| --- | --- |
+| `mock.suggest(command, option, typed)` | Run an option's `suggest:` block and return its choices |
+| `mock.runUser(name, target)` / `mock.runMessage(name, target)` | Run a context menu command against a fake target map |
+| `mock.advance(seconds)` | Move the fake clock forward, for example to end a cooldown |
+| `mock.as(userId)` | Run later commands as a different fake user |
+| `mock.tasks()` / `mock.runTask(name)` | List scheduled tasks, or run one now |
+
+```wisp
+assert.equal(mock.run("daily")[0].content, "Claimed!")
+assert.ok(mock.run("daily")[0].content.contains("Slow down!"))
+mock.advance(86400)
+assert.equal(mock.run("daily")[0].content, "Claimed!")
+```
+
+Commands follow their cooldowns in tests just as they do in Discord. `wisp test --trace` and `wisp dev` write HTML and JSON execution traces under `.wisp/traces/`. Traces may contain script results, so keep them private.
 
 The `.wisp/command-state.json` ledger records commands owned by the project. Keep it with the project when moving a bot to another machine.

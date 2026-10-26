@@ -16,7 +16,7 @@ command "hello":
         reply greeting(options.name)
 ```
 
-A command defines a name, description, options, and an `execute` block. Put each command in a separate file under `commands/`. Event handlers live in `events/`. Strings interpolate expressions in braces; double the braces to write literal `{` or `}`.
+A command defines a name, description, options, and an `execute` block. Commands can also have subcommands, live `suggest:` suggestions, a `cooldown`, or be right-click `user command` and `message command` entries; see [Language syntax](https://github.com/Silverfox0338/Wisp/wiki/Language-Syntax). Put each command in a separate file under `commands/`. Event handlers live in `events/`. Strings interpolate expressions in braces; double the braces to write literal `{` or `}`.
 
 ## Values and expressions
 
