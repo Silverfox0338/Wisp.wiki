@@ -45,12 +45,27 @@ The [HTTP helper index](https://github.com/Silverfox0338/Wisp/blob/main/DISCORD_
 
 ## Events and errors
 
-Built-in events include ready, member join and leave, and message create, update, and delete. A raw dispatch can be handled with `on gateway "DISPATCH_NAME"`; its data appears as `event.data`.
+Built-in events are listed below. A raw dispatch can be handled with `on gateway "DISPATCH_NAME"`; its data appears as `event.data`.
 
 ```wisp
 on gateway "MESSAGE_REACTION_ADD":
     log.info(event.data.message_id)
 ```
+
+| Event | `event` fields | Also has |
+| --- | --- | --- |
+| `on ready:` | none | nothing else |
+| `on member_join:`, `on member_leave:` | `member` | `guild`, `user` (the member) |
+| `on message_create:`, `on message_update:`, `on message_delete:` | `message` | `guild` (in a server), `user` (the author) |
+| `on shard_ready:`, `on shard_reconnecting:`, `on shard_resume:` | `shard` | nothing else |
+| `on shard_disconnect:` | `shard`, `code` | nothing else |
+| `on gateway "NAME":` | `data` | nothing else |
+
+`wisp check` warns when a handler uses `guild`, `user`, `interaction`, or `options` where it won't have them, such as `guild` in `on ready:`. Shard events and Gateway routing are covered in [Sharding](https://github.com/Silverfox0338/Wisp/wiki/Sharding).
+
+## Tickets and transcripts
+
+`discord.closeTicket(channelId, {"log": logId, "dm": userId, "delete": true})` posts a Discord-style transcript of a ticket and deletes the channel afterwards. `discord.transcript(channelId)` gives you the transcript to post or save yourself. See [Files and transcripts](https://github.com/Silverfox0338/Wisp/wiki/Files-and-Transcripts).
 
 Use `try` and `catch` for REST failures. Discord errors provide HTTP `status`, Discord API `code`, and a Wisp diagnostic code. Check the bot's permissions, role position, requested route, and Gateway intents when an operation fails.
 

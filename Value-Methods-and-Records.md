@@ -1,6 +1,6 @@
 # Value methods and returned records
 
-Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 2007763](https://github.com/Silverfox0338/Wisp/tree/2007763). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 Methods on strings, lists, and maps can be called directly on values. Mutating methods change the receiving list or mutable map. Host-provided records are read-only.
 
@@ -74,6 +74,7 @@ let exists = state.contains("active")
 
 | Field | Description |
 | --- | --- |
+| `member.data` | Saved fields for this member in this guild, like user.data.coins. Missing fields read as null; += counts from 0. |
 | `member.id` | User snowflake. |
 | `member.avatar` | User avatar HTTP URL. |
 | `member.name` | Display name. |
@@ -115,6 +116,8 @@ let exists = state.contains("active")
 | `event.type` | Raw Gateway dispatch name. |
 | `event.data` | Raw Gateway payload. |
 | `event.sequence` | Gateway sequence number. |
+| `event.shard` | Shard number in a shard_ready, shard_disconnect, shard_reconnecting, or shard_resume event. |
+| `event.code` | Close code in a shard_disconnect event. |
 
 ## Member event data
 

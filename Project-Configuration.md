@@ -10,14 +10,16 @@ Wisp reads `wisp.json` from the project root. `wisp init <name>` writes a workin
 | `name` | Yes | Nonempty project name |
 | `version` | Yes | Project version in `major.minor.patch` form |
 | `entry` | Yes | Main `.wisp` file relative to the project root |
-| `runtime` | Yes | Supported Wisp version range; use the range created by `wisp init` for your installed release |
+| `runtime` | Yes | Supported Wisp version range. New projects use `">=0.1.0 <0.2.0"`, which works on every 0.1.x release; older ranges are still accepted |
 | `discord.application_id` | Yes | Discord application ID, usually `${DISCORD_APPLICATION_ID}` |
 | `discord.token` | Yes | Bot token, usually `${DISCORD_TOKEN}` |
 | `discord.intents` | Yes | Gateway intent names; see [intents and permissions](https://github.com/Silverfox0338/Wisp/wiki/Discord-Intents-and-Permissions) |
-| `discord.commands.directory` | Yes | Directory containing slash command scripts |
+| `discord.shards` | No | `"auto"` (the default) uses Discord's recommended shard count; a number from 1 to 1,000 fixes it. See [Sharding](https://github.com/Silverfox0338/Wisp/wiki/Sharding) |
+| `discord.processes` | No | Processes that share the shards in `wisp run`, from 1 to 100; defaults to 1. More than 1 needs PostgreSQL, MySQL, or Redis storage |
+| `discord.commands.directory` | Yes | Directory containing command scripts; subfolders are read too |
 | `discord.commands.scope` | Yes | `"guild"` or `"global"` |
 | `discord.commands.guild_id` | For guild scope | Test server ID, usually `${DISCORD_GUILD_ID}` |
-| `events.directory` | Yes | Directory containing event and component handlers |
+| `events.directory` | Yes | Directory containing event and component handlers; subfolders are read too |
 | `storage.engine` | For SQLite | `"sqlite"` |
 | `storage.path` | For SQLite | SQLite database path under `data/` |
 | `storage.connection` | Instead of SQLite | Name of a `databases` entry that holds all Wisp data |
@@ -26,10 +28,11 @@ Wisp reads `wisp.json` from the project root. `wisp init <name>` writes a workin
 | `http.allow` | No | Hosts that `http` calls may reach |
 | `http.apis` | No | Named APIs with `base_url` and optional `headers`, `query`, `timeout_ms`, and `cache_seconds` |
 | `scheduler.max_tasks` | No | How many `after`/`every` tasks can be pending at once, from 1 to 1,000; defaults to 32 |
+| `files.directory` | No | Folder for `files.write` and the other `files` calls; defaults to `./files`. It can't be the project root, `data/`, or the commands or events folder |
 | `logging.level` | No | `"debug"`, `"info"`, `"warn"`, or `"error"`; defaults to `"info"` |
 | `packages` | No | Locally installed package versions and SHA-256 integrity hashes; managed by `wisp package` commands |
 
-Unknown manifest fields fail validation. Paths cannot escape the project root, including through symlinks. A SQLite database must be under `data/`.
+Unknown manifest fields fail validation. Paths cannot escape the project root, including through symlinks. A SQLite database must be under `data/`. `discord.processes` can't be more than a fixed `discord.shards`.
 
 ## Environment values
 

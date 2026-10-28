@@ -1,6 +1,6 @@
 # Discord routes: Lobbies and commerce
 
-Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 2007763](https://github.com/Silverfox0338/Wisp/tree/2007763). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 [Route index](https://github.com/Silverfox0338/Wisp/wiki/Discord-HTTP-Routes) · [Shortcuts](https://github.com/Silverfox0338/Wisp/wiki/Discord-Shortcuts) · [Grouped helpers](https://github.com/Silverfox0338/Wisp/wiki/Discord-Grouped-Helpers)
 

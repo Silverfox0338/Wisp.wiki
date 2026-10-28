@@ -1,6 +1,6 @@
 # Core API
 
-Reference checked against [Wisp source 8710b64](https://github.com/Silverfox0338/Wisp/tree/8710b64). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
+Reference checked against [Wisp source 2007763](https://github.com/Silverfox0338/Wisp/tree/2007763). These are Wisp calls, not JavaScript or discord.js methods. IDs passed to Discord helpers are strings.
 
 ## Global functions
 
@@ -42,9 +42,12 @@ Available in a guild context. Roster and ranking calls require the necessary mem
 
 | Call or field | Description |
 | --- | --- |
+| `guild.data` | Saved fields for this guild, like guild.data.prefix. |
+| `guild.top(field: string, count = 10): [{rank, id, mention, value}]` | Members with the highest number saved in a user.data field. |
 | `guild.id` | Discord guild snowflake. |
 | `guild.name` | Guild name. |
 | `guild.memberCount` | Reported current member count. |
+| `guild.shard` | Number of the shard this server is on. |
 | `guild.member(id: string): Member \| null` | Fetch a current guild member by ID. Returns null when unavailable. |
 | `guild.members(): Member[]` | Fetch the complete current roster within the configured safety limit. |
 | `guild.joinRank(member: Member): number \| null` | Return a current member’s join rank or null. |
@@ -258,12 +261,72 @@ Use these builders inside interaction handlers. `ui.rows` registers persistent c
 let button = ui.button("confirm", "Confirm", {"owner": "user"})
 ```
 
+## Files
+
+Text files inside the project's `files/` folder (`files.directory` in `wisp.json`). Paths can't leave that folder, files are limited to 8 MiB, and scripts can't write `.wisp` files. See [Files and transcripts](https://github.com/Silverfox0338/Wisp/wiki/Files-and-Transcripts).
+
+| Call or field | Description |
+| --- | --- |
+| `files.write(path: string, text: string): string` | Save text to a file in the files folder, replacing it. Returns the project path, which discord.send accepts. Example: files.write("notes/{user.id}.txt", "hi") |
+| `files.append(path: string, text: string): string` | Add text to the end of a file in the files folder, creating it if needed. Returns the project path. |
+| `files.read(path: string): string \| null` | Read a file from the files folder, or null when it does not exist. |
+| `files.exists(path: string): boolean` | Whether a file exists in the files folder. |
+| `files.delete(path: string): boolean` | Delete a file from the files folder. Returns false when it did not exist. |
+| `files.list(folder: string = ""): list` | Every file path in the files folder, or in one of its folders, sorted. |
+
+```wisp
+let path = files.write("notes/{user.id}.txt", "Hello")
+let text = files.read("notes/{user.id}.txt") ?? ""
+```
+
+## Bot and shards
+
+Information about the running bot. Wisp shards by itself; see [Sharding](https://github.com/Silverfox0338/Wisp/wiki/Sharding).
+
+| Call or field | Description |
+| --- | --- |
+| `bot.shards(): [{id, status, ping, guilds}]` | Every shard with its id, status, ping in ms, and server count. A process that is restarting shows status "unavailable". |
+
+```wisp
+for shard in bot.shards():
+    log.info("Shard {shard.id}: {shard.status}")
+```
+
+## Transcripts
+
+Returned by `discord.transcript`. Pass the whole map in the files list of `discord.send` to post it without saving a file.
+
+| Call or field | Description |
+| --- | --- |
+| `transcript.name` | File name, such as transcript-123.html. |
+| `transcript.text` | The whole transcript as HTML or plain text. |
+| `transcript.format` | "html" or "text". |
+| `transcript.messages` | How many messages it holds. |
+| `transcript.channel` | The channel name, or null when it could not be read. |
+
+## Closed tickets
+
+Returned by `discord.closeTicket`.
+
+| Call or field | Description |
+| --- | --- |
+| `result.name` | The transcript file name. |
+| `result.messages` | How many messages the transcript holds. |
+| `result.channel` | The channel name, or null. |
+| `result.logged` | True when the transcript was posted to the log channel. |
+| `result.dmed` | True when the transcript was sent by DM. |
+| `result.deleted` | True when the channel was deleted. |
+| `result.dm_error` | Why the DM failed, for example closed DMs, or null. |
+
 ## Test mocks
 
 Available only in `.test.wisp` files.
 
 | Call or field | Description |
 | --- | --- |
+| `mock.shards(list: list): null` | Replace what bot.shards() returns in tests; it starts as one ready shard. |
+| `mock.press(name: string, settings: map = {}): list` | Run the handler for a button, select, or modal, with guild and user, and return its replies. Settings: state, values (for selects), fields (for modals), user (a member ID), and kind when names overlap. Example: mock.press("buy", {"state": {"item": "sword"}}) |
+| `mock.members(list: list): null` | Set the fake server members for guild.members(), guild.member(id), and the names of user values. Each map needs an id; name, bot, and joinedAt are optional. |
 | `mock.advance(seconds: number): null` | Move the fake clock forward, for example to end a cooldown. |
 | `mock.as(userId: string): null` | Run later commands as a different fake user ID. |
 | `mock.tasks(): list` | List pending after/every tasks with name, seconds, repeat, and data. |

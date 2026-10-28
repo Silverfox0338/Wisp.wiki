@@ -1,6 +1,8 @@
 # Interactive components
 
-Wisp can attach buttons and selects to replies and handle modals. Put each component handler in its own file under `events/`.
+Wisp can attach buttons and selects to replies and handle modals. Put each component handler in its own file under `events/`. For embeds, Components V2, paged lists, and role menus, see [Replies and layouts](https://github.com/Silverfox0338/Wisp/wiki/Replies-and-Layouts).
+
+Component handlers have `guild` and `user`, the same as commands, so `user.data.coins += 1` in a button handler saves for the member who clicked. Test a handler offline with `mock.press("name", {...})`; see [Projects and CLI](https://github.com/Silverfox0338/Wisp/wiki/Projects-and-CLI).
 
 The callable builders are listed in the [Core API reference](https://github.com/Silverfox0338/Wisp/wiki/Core-API#ui-builders). You can declare controls inside `reply:` or build them with `ui.button`, `ui.select`, and `ui.modal`.
 

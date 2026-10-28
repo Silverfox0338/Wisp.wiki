@@ -116,6 +116,9 @@ If someone uses the command too soon, Wisp replies privately with "Slow down! Yo
 | --- | --- |
 | `let name = expression` | Declare a scoped variable |
 | `name = expression` | Assign an existing name, or create one in the current scope |
+| `name += expression` | Update in place; also `-=`, `*=`, and `/=` |
+| `map.field = expression`, `list[index] = expression` | Change a map field or list item; a missing map field starts at 0 for `+=` |
+| `break`, `continue` | Leave a loop, or skip to its next item; `wisp check` reports them outside a loop |
 | `global name = expression` | Write the invocation root scope |
 | `function name(arg, optional = value):` | Define a function |
 | `return expression` | Return from a function or command |
@@ -140,10 +143,18 @@ for item in items:
     log.info(item)
 
 while count < 10:
-    count = count + 1
+    count += 1
+
+match status:
+    when "open", "pending":
+        log.info("Still going")
+    when "closed":
+        log.info("Done")
+    else:
+        log.info("Unknown")
 ```
 
-`for` can walk a list or map. Map iteration yields `{key, value}` entries. `while` loops and function calls have runtime limits. Use `try:` followed by `catch error:` to handle an error; the error includes `code`, `message`, `file`, `line`, and `column`.
+`match` compares its value with each `when` list in order and runs the first match, or `else:` when nothing matches. `else:` is optional. `for` can walk a list or map. Map iteration yields `{key, value}` entries. `while` loops and function calls have runtime limits. Use `try:` followed by `catch error:` to handle an error; the error includes `code`, `message`, `file`, `line`, and `column`.
 
 ## Values and operators
 
@@ -151,8 +162,10 @@ Literals include strings, finite numbers, `true`, `false`, `null`, lists, and ma
 
 | Operator | Meaning |
 | --- | --- |
-| `+`, `-`, `*`, `/` | Arithmetic; `+` also joins strings |
-| `==`, `!=`, `<`, `<=`, `>`, `>=` | Comparison |
+| `+`, `-`, `*`, `/` | Arithmetic; `+` also joins two strings |
+| `%` | Remainder, always the sign of the right side: `-1 % 3` is `2` |
+| `==`, `!=`, `<`, `<=`, `>`, `>=` | Comparison; lists and maps are compared by identity |
+| `in`, `not in` | A list item (compared by contents), a map key, or text inside text |
 | `not`, `and`, `or` | Boolean logic; `or` also provides a fallback for `null` |
 | `??` | Fallback only when the left value is `null` |
 | `value.field`, `value[index]` | Property and index access |
@@ -174,10 +187,23 @@ Call `interaction.defer(true)` before a slow operation when you want to acknowle
 
 ## Events and scheduled work
 
-Use `event ready:`, `event member_join:`, `event member_leave:`, and the message event forms for built-in events. `on gateway "DISPATCH_NAME":` handles a raw Gateway dispatch. `on button`, `on select`, and `on modal` handle interactive components; see [Interactive components](https://github.com/Silverfox0338/Wisp/wiki/Interactive-Components).
+Built-in events are `on ready:`, `on member_join:`, `on member_leave:`, `on message_create:`, `on message_update:`, `on message_delete:`, and the shard events `on shard_ready:`, `on shard_disconnect:`, `on shard_reconnecting:`, and `on shard_resume:`. Event names are not quoted, and a misspelled name gets a "did you mean" suggestion. `on gateway "DISPATCH_NAME":` handles a raw Gateway dispatch. `on button`, `on select`, and `on modal` handle interactive components; see [Interactive components](https://github.com/Silverfox0338/Wisp/wiki/Interactive-Components).
+
+Each kind of handler has its own built-in values:
+
+| Handler | Has |
+| --- | --- |
+| Command `execute:` | `guild`, `user`, `interaction`, `options`, and `target` for right-click commands |
+| `suggest:` block | `guild`, `user`, `interaction`, `options`, `typed` |
+| `on button`, `on select`, `on modal` | `guild`, `user`, `interaction` |
+| `on member_join:`, `on member_leave:`, message events | `event`, `guild`, `user` |
+| `on ready:`, shard events, `on gateway` | `event` |
+| `after` and `every` bodies | `task` |
+
+`wisp check` and the editor warn when a handler uses one it won't have.
 
 ```wisp
-event ready:
+on ready:
     log.info("Bot connected")
 
 after "reminder" 10 seconds:

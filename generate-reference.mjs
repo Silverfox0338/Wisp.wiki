@@ -46,6 +46,10 @@ const coreGroups=[
   ['sqlResult','SQL results','result.'],
   ['redisDatabase','Redis databases','db.<name>.'],
   ['ui','UI builders','ui.'],
+  ['files','Files','files.'],
+  ['bot','Bot and shards','bot.'],
+  ['transcript','Transcripts','transcript.'],
+  ['closeTicketResult','Closed tickets','result.'],
   ['mock','Test mocks','mock.'],
   ['assert','Test assertions','assert.']
 ];
@@ -67,6 +71,10 @@ const coreNotes={
   sqlResult:'Returned by `db.<name>.sql`.',
   redisDatabase:'Each Redis connection named under `databases` in `wisp.json` is available as `db.<name>`. Values must be JSON-compatible.',
   ui:'Use these builders inside interaction handlers. `ui.rows` registers persistent component IDs.',
+  files:'Text files inside the project\'s `files/` folder (`files.directory` in `wisp.json`). Paths can\'t leave that folder, files are limited to 8 MiB, and scripts can\'t write `.wisp` files. See [Files and transcripts]('+wikiLink('Files-and-Transcripts')+').',
+  bot:'Information about the running bot. Wisp shards by itself; see [Sharding]('+wikiLink('Sharding')+').',
+  transcript:'Returned by `discord.transcript`. Pass the whole map in the files list of `discord.send` to post it without saving a file.',
+  closeTicketResult:'Returned by `discord.closeTicket`.',
   mock:'Available only in `.test.wisp` files.',
   assert:'Available only in `.test.wisp` files.'
 };
@@ -78,6 +86,8 @@ const coreExamples={
   scheduler:'```wisp\nafter "remind-{interaction.user.id}" 600 seconds with {"channel": interaction.channelId}:\n    discord.send(task.data.channel, "Reminder!")\n```',
   http:'```wisp\nlet response = http.get("https://api.example.com/status")\nif response.ok:\n    reply "Status: {response.json.state}"\n```',
   sqlDatabase:'```wisp\nlet result = db.main.sql("SELECT points FROM scores WHERE user_id = ?", [user.id])\n```',
+  files:'```wisp\nlet path = files.write("notes/{user.id}.txt", "Hello")\nlet text = files.read("notes/{user.id}.txt") ?? ""\n```',
+  bot:'```wisp\nfor shard in bot.shards():\n    log.info("Shard {shard.id}: {shard.status}")\n```',
   mock:'```wisp\nmock.respond("POST", "/channels/42/messages", {"id": "99"})\nlet sent = discord.send("42", "Hello")\nassert.equal(sent.id, "99")\n```'
 };
 let core='# Core API\n\n'+intro+'\n';
